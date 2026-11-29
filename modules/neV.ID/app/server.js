@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createClerkClient } from "@clerk/backend";
 import { createAdmin } from "./admin.js";
 import { renderExplorer, renderIntro, renderProject } from "./portal-pages.js";
+import { API_CSP, PORTAL_CSP, buildAccountCsp, setBaseSecurityHeaders } from "./security-headers.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 const buildDirectory = path.join(currentDirectory, "dist");
@@ -46,32 +47,24 @@ const mimeTypes = {
   ".woff2": "font/woff2",
 };
 
-const PORTAL_CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' https://fonts.googleapis.com",
-  "font-src https://fonts.gstatic.com",
-  "img-src 'self' data:",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+const ACCOUNT_CSP = buildAccountCsp(publishableKey);
 
-function setPortalHeaders(response, request) {
-  setSecurityHeaders(response);
+// Pages du portail (intro, Explorer, projets, logos, compte.html).
+function setPortalHeaders(response) {
+  setBaseSecurityHeaders(response);
   response.setHeader("Content-Security-Policy", PORTAL_CSP);
-  if (String(request.headers["x-forwarded-proto"] || "").split(",")[0] === "https") {
-    response.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-  }
 }
 
+// Application neV.ID compilée (connexion, profil, /admin).
+function setAccountHeaders(response) {
+  setBaseSecurityHeaders(response);
+  response.setHeader("Content-Security-Policy", ACCOUNT_CSP);
+}
+
+// Réponses JSON.
 function setSecurityHeaders(response) {
-  response.setHeader("X-Content-Type-Options", "nosniff");
-  response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.setHeader("X-Frame-Options", "DENY");
-  response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  setBaseSecurityHeaders(response);
+  response.setHeader("Content-Security-Policy", API_CSP);
 }
 
 function sendJson(response, statusCode, payload) {
@@ -260,7 +253,7 @@ async function loadProjects() {
 }
 
 function sendHtml(request, response, html) {
-  setPortalHeaders(response, request);
+  setPortalHeaders(response);
   response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
   response.end(request.method === "HEAD" ? undefined : html);
 }
@@ -269,7 +262,7 @@ async function servePortal(request, response, fileName) {
   try {
     const body = await readFile(path.join(portalDirectory, fileName));
     const contentType = mimeTypes[path.extname(fileName).toLowerCase()] || "application/octet-stream";
-    setPortalHeaders(response, request);
+    setPortalHeaders(response);
     response.writeHead(200, {
       "Content-Type": contentType,
       "Cache-Control": fileName.endsWith(".html") ? "no-cache" : "public, max-age=300",
@@ -317,10 +310,10 @@ async function serveStatic(request, response, pathname) {
     const body = await readFile(targetPath);
     const contentType = mimeTypes[path.extname(targetPath).toLowerCase()] || "application/octet-stream";
 
-    setSecurityHeaders(response);
+    setAccountHeaders(response);
     response.writeHead(200, {
       "Content-Type": contentType,
-      "Cache-Control": targetPath.endsWith("index.html") ? "no-cache" : "public, max-age=3600",
+      "Cache-Control": targetPath.endsWith("index.html") ? "no-store" : "public, max-age=3600",
     });
     response.end(request.method === "HEAD" ? undefined : body);
   } catch {

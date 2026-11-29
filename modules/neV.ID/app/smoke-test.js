@@ -4,6 +4,7 @@ import net from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { buildAccountCsp, clerkFrontendApiFromKey } from "./security-headers.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -22,6 +23,18 @@ function findFreePort() {
       probe.close((error) => error ? reject(error) : resolve(port));
     });
   });
+}
+
+// Tests unitaires de la CSP de l'application neV.ID.
+{
+  const fakeKey = "pk_test_" + Buffer.from("exemple-12.clerk.accounts.dev$").toString("base64");
+  assert.equal(clerkFrontendApiFromKey(fakeKey), "exemple-12.clerk.accounts.dev");
+  assert.equal(clerkFrontendApiFromKey("pk_test_!!!"), null);
+  assert.equal(clerkFrontendApiFromKey(""), null);
+  const csp = buildAccountCsp(fakeKey);
+  assert.match(csp, /script-src 'self' https:\/\/exemple-12\.clerk\.accounts\.dev https:\/\/challenges\.cloudflare\.com/);
+  assert.match(csp, /connect-src 'self' https:\/\/exemple-12\.clerk\.accounts\.dev/);
+  assert.doesNotMatch(buildAccountCsp(""), /undefined|null/);
 }
 
 const port = await findFreePort();
@@ -93,6 +106,24 @@ try {
 
   const unknownApiResponse = await fetch(`${baseUrl}/api/not-found`);
   assert.equal(unknownApiResponse.status, 404);
+
+  // En-têtes de sécurité : aucune route ne doit sortir sans CSP ni HSTS (contrôle SENTRA P0).
+  for (const route of ["/", "/explorer", "/admin", "/profile", "/sign-in", "/compte.html", "/portal.css", "/api/health", "/api/not-found"]) {
+    const res = await fetch(`${baseUrl}${route}`);
+    for (const header of ["content-security-policy", "strict-transport-security", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"]) {
+      assert.ok(res.headers.get(header), `${route} : en-tête ${header} manquant`);
+    }
+    assert.match(res.headers.get("content-security-policy"), /frame-ancestors 'none'/, `${route} : frame-ancestors`);
+  }
+  const adminPage = await fetch(`${baseUrl}/admin`);
+  assert.equal(adminPage.headers.get("cache-control"), "no-store");
+  assert.doesNotMatch(await adminPage.text(), /NEV_ADMIN_EMAILS|CLERK_SECRET_KEY/);
+
+  // /api/admin/overview : POST uniquement, et refus sans configuration d'administrateur.
+  assert.equal((await fetch(`${baseUrl}/api/admin/overview`)).status, 405);
+  const adminApi = await fetch(`${baseUrl}/api/admin/overview`, { method: "POST", headers: { Origin: baseUrl } });
+  assert.equal(adminApi.status, 503);
+  assert.equal((await adminApi.json()).error, "ADMIN_NOT_CONFIGURED");
 
   console.log("neV.ID smoke tests passed: health, SPA fallback, API methods and unconfigured-auth safety.");
 } finally {
