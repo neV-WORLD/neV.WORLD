@@ -8,16 +8,16 @@ neV.WORLD est le portail central de l'écosystème. Les applications conservent 
 
 ## 2. État actuellement documenté
 
-- Portail public : https://nev-world.onrender.com
-- Dépôt : neVille227/neV.WORLD, branche main.
-- Hébergement du portail : Render Static Site.
-- Fichiers principaux du portail : index.html, style.css et script.js.
-- Module neV.ID : code frontend et serveur Node présents dans modules/neV.ID/app.
-- Prévisualisation neV.ID : https://nev-id-preview.onrender.com, service distinct.
-- Clerk : fournisseur retenu, mais configuration réelle et tests d'authentification à finaliser.
-- Les applications neV.BOOSTER, neV.MANGA, neV.NEXUS, neV.COMMERCE, neV.GAME et NEHODO.22 gardent leurs responsabilités métier respectives.
+- Dépôt : neV-WORLD/neV.WORLD (anciennement neVille227/neV.WORLD), branche main.
+- **Portail public : serveur Node.js dynamique** (aucun site statique, décision du fondateur). Il est servi par le Web Service Render `nev-id-preview` (https://nev-id-preview.onrender.com), qui exécute `modules/neV.ID/app` : pages rendues côté serveur (intro, Explorer, pages projet), neV.ID, administration `/admin` et API.
+- Données du portail : `projects.json` (catalogue éditorial) et `logos/`, lus par le serveur.
+- Branche suivie par ce service : `feat/integrate-nev-id-module` (à aligner sur `main`). Le contenu des deux branches est synchronisé à la date du 23/11/2026.
+- Clerk : instance de développement configurée ; vérification de session côté serveur (`@clerk/backend`) ; tests réels et passage en production à finaliser.
+- Anciens fichiers `index.html`, `style.css`, `script.js` : secours hérité, à retirer une fois le domaine définitif branché sur le service dynamique.
+- Service hérité à supprimer : `nev-world-commerce-preview` (Render Static Site).
+- Les applications neV.BOOSTER, neV.MANGA (Node dynamique), neV.NEXUS, neV.COMMERCE, neV.GAMES et NEHODO.22 gardent leurs responsabilités métier respectives.
 
-Attention : le portail Render de type Static Site ne lance pas le serveur Node de neV.ID. La présence de routes API dans le dépôt ne prouve donc pas qu'elles sont disponibles sur le portail public.
+Ce qui reste « non vérifié » : le comportement des sites publics depuis l'extérieur (en-têtes réels, certificats, routes `/api/*` en production) n'a pas été mesuré depuis un point externe.
 
 ## 3. Frontend du portail
 
@@ -103,10 +103,9 @@ Toute route privée doit :
 
 ## 9. Déploiement et précautions
 
-- Le portail public peut rester un Render Static Site.
-- Le backend neV.ID doit être hébergé comme service serveur distinct tant que son intégration n'est pas validée.
-- La prévisualisation neV.ID ne doit pas être considérée comme une authentification de production.
-- Ne pas remplacer les paramètres du Static Site par ceux d'un Web Service sans migration planifiée.
+- Aucun site ni plateforme statique : le portail et chaque projet sont des serveurs dynamiques (décision du fondateur).
+- Le portail et neV.ID sont servis par un même Web Service Node.js (`nev-id-preview`).
+- Ce service est une prévisualisation : il ne doit pas être considéré comme une authentification de production tant que Clerk de production et les tests réels ne sont pas validés.
 - Ne jamais déployer de secrets dans Git ou dans le bundle frontend.
 
 ## 10. Étapes suivantes
