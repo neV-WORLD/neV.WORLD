@@ -35,7 +35,7 @@ Le portail est documenté comme Render Static Site :
 - branche : main ;
 - répertoire racine : racine du dépôt ;
 - aucune commande de build nécessaire pour les fichiers statiques actuels ;
-- répertoire publié : . .
+- répertoire publié : .
 
 Ne pas transformer ce service en Web Service Node.js sans migration explicite et vérification des paramètres de déploiement.
 
