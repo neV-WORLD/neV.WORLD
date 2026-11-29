@@ -1,4 +1,5 @@
 import "./style.css";
+import { safeReturnUrl as checkReturnUrl, signedInTarget } from "./return-url.js";
 
 const app = document.querySelector("#app");
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim();
@@ -14,12 +15,7 @@ const ALLOWED_RETURN_ORIGINS = [
 ];
 
 function safeReturnUrl(value) {
-  try {
-    const url = new URL(value, window.location.origin);
-    return ALLOWED_RETURN_ORIGINS.includes(url.origin) ? url.href : null;
-  } catch {
-    return null;
-  }
+  return checkReturnUrl(value, window.location.origin, ALLOWED_RETURN_ORIGINS);
 }
 
 function getReturnUrl() {
@@ -27,7 +23,9 @@ function getReturnUrl() {
   const safe = fromQuery ? safeReturnUrl(fromQuery) : null;
   try {
     if (safe) sessionStorage.setItem("nevReturnUrl", safe);
-    return safe || safeReturnUrl(sessionStorage.getItem("nevReturnUrl")) || null;
+    const stored = safeReturnUrl(sessionStorage.getItem("nevReturnUrl"));
+    if (!stored) sessionStorage.removeItem("nevReturnUrl");
+    return safe || stored || null;
   } catch {
     return safe;
   }
@@ -301,7 +299,8 @@ async function start() {
   }
 
   if (clerk.isSignedIn && page !== "profile") {
-    window.location.replace(returnUrl || "/profile");
+    try { sessionStorage.removeItem("nevReturnUrl"); } catch {}
+    window.location.replace(signedInTarget(returnUrl, window.location.href));
     return;
   }
 

@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { buildAccountCsp, clerkFrontendApiFromKey } from "./security-headers.js";
+import { safeReturnUrl, signedInTarget } from "./src/return-url.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -35,6 +36,22 @@ function findFreePort() {
   assert.match(csp, /script-src 'self' https:\/\/exemple-12\.clerk\.accounts\.dev https:\/\/challenges\.cloudflare\.com/);
   assert.match(csp, /connect-src 'self' https:\/\/exemple-12\.clerk\.accounts\.dev/);
   assert.doesNotMatch(buildAccountCsp(""), /undefined|null/);
+}
+
+// Adresse de retour : plus jamais de boucle vers « /null » (bug du 29/11/2026).
+{
+  const o = "https://nev-id-preview.onrender.com", allowed = [o, "https://nev.world"];
+  assert.equal(safeReturnUrl(null, o, allowed), null);
+  assert.equal(safeReturnUrl("null", o, allowed), null);
+  assert.equal(safeReturnUrl("", o, allowed), null);
+  assert.equal(safeReturnUrl("/null", o, allowed), null);
+  assert.equal(safeReturnUrl("/sign-in", o, allowed), null);
+  assert.equal(safeReturnUrl("https://evil.example/x", o, allowed), null);
+  assert.equal(safeReturnUrl("/admin", o, allowed), o + "/admin");
+  assert.equal(safeReturnUrl("https://nev.world/", o, allowed), "https://nev.world/");
+  assert.equal(signedInTarget(null, o + "/null"), "/profile");
+  assert.equal(signedInTarget(o + "/null", o + "/null"), "/profile");
+  assert.equal(signedInTarget(o + "/admin", o + "/sign-in"), o + "/admin");
 }
 
 const port = await findFreePort();
