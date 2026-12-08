@@ -15,7 +15,7 @@ Ce registre rassemble les livrables de cadrage effectivement rédigés dans les 
 | neV.Codage | Parcours d'apprentissage appliqué en quatre niveaux et exercice « Gestionnaire de demandes » | Document publié dans `docs/portfolio/NEV-CODAGE-PARCOURS.md` du dépôt neV.WORLD |
 | OMNIX | Cadrage MVP et architecture/prototype évoqués ; nommage « OMNIX 3D CREATION ENGINE » validé | Synthèse disponible, dépôt dédié non identifié |
 | LEADFLOW | Offre, statuts et processus de suivi de prospects évoqués | Synthèse disponible, dépôt dédié non identifié |
-| NEXIRA | Protocole de validation et script PowerShell de validation évoqués | Dossier local connu historiquement ; dépôt GitHub dédié non identifié |
+| NEXIRA | État technique consolidé ; artefact v0.7.3 moteur vocal repéré par ses fichiers SHA-256 ; limites de validation documentées | État publié dans `docs/portfolio/NEXIRA-ETAT-TECHNIQUE.md` ; archive complète et dossier Windows non accessibles, aucune installation déclarée |
 
 ## Distinction impérative
 
