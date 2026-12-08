@@ -12,7 +12,7 @@ Ce registre rassemble les livrables de cadrage effectivement rédigés dans les 
 | neV.NEXUS | Orientation MVP, positionnement, gouvernance hybride et rôle transversal de neV.ID | Cadrage publié dans le dépôt neV.NEXUS |
 | neV.BOOSTER | Base UX, parcours quotidien, orientation PWA et stockage local envisagé | Cadrage publié dans le dépôt neV.BOOSTER |
 | NEHODO.22 | Cadrage initial de l'offre, du MVP et du parcours client | Cadrage publié dans le dépôt NEHODO.22 |
-| neV.Codage | Parcours d'apprentissage appliqué en quatre niveaux et exercice « Gestionnaire de demandes » | Livrable rédigé dans l'échange ; aucun dépôt dédié identifié |
+| neV.Codage | Parcours d'apprentissage appliqué en quatre niveaux et exercice « Gestionnaire de demandes » | Document publié dans `docs/portfolio/NEV-CODAGE-PARCOURS.md` du dépôt neV.WORLD |
 | OMNIX | Cadrage MVP et architecture/prototype évoqués ; nommage « OMNIX 3D CREATION ENGINE » validé | Synthèse disponible, dépôt dédié non identifié |
 | LEADFLOW | Offre, statuts et processus de suivi de prospects évoqués | Synthèse disponible, dépôt dédié non identifié |
 | NEXIRA | Protocole de validation et script PowerShell de validation évoqués | Dossier local connu historiquement ; dépôt GitHub dédié non identifié |
