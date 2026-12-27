@@ -35,3 +35,37 @@ Les projets suspendus, les documents de travail non validés et les éléments d
 - **En prévisualisation** : le service est accessible, mais ne doit pas être présenté comme une ouverture publique de production.
 
 La publication d'un document de cadrage ne prouve ni l'implémentation, ni les tests, ni le déploiement. Les états ci-dessus sont limités aux preuves consultées le 8 décembre 2026 ; ils ne constituent pas une certification de sécurité ou de disponibilité.
+
+---
+
+## Vérification complémentaire — 27 décembre 2026
+
+Cette section complète l'instantané historique du 8 décembre ; elle ne réécrit pas rétroactivement les états antérieurs.
+
+| Projet / module | Objectif | État vérifié le 27 décembre | Priorité | Dernière mission connue | Prochaine tâche |
+|---|---|---|---|---|---|
+| neV.WORLD | Portail mère de l'écosystème | Dépôt public `neV-WORLD/neV.WORLD`, branche `main`, commit `fd72f70` du 8 décembre ; portail Node.js dynamique décrit dans README et ARCHITECTURE | Haute | Architecture / registre, 8 décembre | Aligner les branches et le service Render après vérification |
+| neV.COMMERCE | Espace commercial central réunissant des marques distinctes | Fondation dans PR #2 ouverte en brouillon ; branche de novembre fondée sur l'ancien portail statique ; URL Render non accessible lors de la vérification de ce jour | Haute | Revue d'intégration, 27 décembre | Adapter la vitrine au portail Node.js actuel ; ne pas fusionner PR #2 telle quelle |
+| neV.ID | Module transversal d'identité | Intégré au dépôt mère ; code serveur présent sous `modules/neV.ID/app` ; tests réels Clerk et configuration de production non certifiés par cette mission | Haute | Revue indirecte du portail, 27 décembre | Vérifier les flux réels et la configuration de production séparément |
+| neV.MANGA / PROJECT: BEYOND | Plateforme éditoriale et œuvre narrative | Recette V12.2 ajoutée et commitée le 26 décembre selon le compte rendu de mission ; recette navigateur non exécutée | Haute | 26 décembre | Exécuter les contrôles sur navigateur réel |
+| neV.BOOSTER | PWA de bien-être et habitudes | PR documentaire #2 signalée ouverte le 25 décembre ; état de production non revérifié | Haute | 25 décembre | Exécuter la recette de publication, sauvegarde et restauration |
+| neV.NEXUS | Mise en relation et opportunités | Protocole de sécurité des tests ajouté sur `main` le 24 décembre ; tests automatisés retenus en attente de sécurisation de la base de test | Haute | 24 décembre | Corriger le helper de test et isoler les données de test |
+| OMNIX | Atelier de création 3D | Complément de cadrage V0.2 créé localement le 23 décembre ; non publié dans GitHub ; aucun dépôt dédié identifié dans cette vérification | Haute | 23 décembre | Choisir un cas d'usage de démonstration et retrouver le document maître |
+| LEADFLOW | Service d'acquisition de clients puis logiciel | PR documentaire #6 signalée ouverte le 22 décembre ; état courant non revérifié | Moyenne | 22 décembre | Valider le pilote et les hypothèses avec des observations réelles |
+| NARRIX | Logiciel de création de mangas et BD | PR #1 et PR #2 signalées ouvertes dans les comptes rendus précédents ; tests navigateur non réalisés | Haute | 22 décembre ou antérieure | Coordonner les PR et exécuter les tests navigateur |
+| neV.GAMES | Projet de jeu | Concept identifié dans les échanges ; état du dépôt non contrôlé le 27 décembre | Moyenne | Non vérifiée | Retrouver le dépôt et reconstituer les décisions |
+| NEXIRA | IA personnelle locale | Développement local suspendu selon le dernier état connu | Moyenne | Antérieure | Vérifier les artefacts et décider d'une reprise sans prétendre à une installation active |
+| NEHODO.22 | Activité de conception / architecture | Site et service mentionnés dans l'instantané du 8 décembre ; état courant non contrôlé | Moyenne | Non vérifiée | Auditer le site et valider les contenus commerciaux |
+| SENTRA | Initiative de supervision distincte | Rapports antérieurs repérés dans le dépôt mère ; état courant non contrôlé | Moyenne | Antérieure | Reconstituer son périmètre depuis les rapports existants |
+| neV.Codage | Parcours d'apprentissage | Document historique référencé dans le dépôt mère ; prototype exécutable non confirmé | Basse | Antérieure | Identifier l'emplacement du prototype |
+| neV.SECURITE | Initiative sécurité | Mention historique dans le registre ; périmètre actuel non vérifié | Moyenne | Antérieure | Reconstituer les livrables existants |
+
+### Œuvres narratives séparées des logiciels
+
+| Œuvre | État connu | Prochaine tâche |
+|---|---|---|
+| PROJECT: BEYOND | Œuvre associée à neV.MANGA ; continuité narrative à poursuivre séparément du logiciel | Reprendre le document maître et vérifier la progression des arcs |
+| Ryuji Uchiha | Projet narratif distinct ; état actuel non vérifié | Retrouver les éléments canoniques |
+| Pochi Hoki | Projet narratif distinct ; état actuel non vérifié | Retrouver les éléments canoniques |
+
+**Règle de lecture :** « dernière mission connue » peut provenir d'un compte rendu antérieur ; cela ne signifie pas que le dépôt ou le service a été recontrôlé aujourd'hui. Aucun état Render non consulté n'est présenté comme actif. neV.WORLD reste l'écosystème mère et neV.ID un module transversal.
