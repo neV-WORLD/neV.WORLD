@@ -127,7 +127,7 @@ try {
   // Contrat HTTP de /api/projects : lecture publique, méthodes limitées et réponse JSON non mise en cache.
   const projectsResponse = await fetch(`${baseUrl}/api/projects`);
   assert.equal(projectsResponse.status, 200);
-  assert.match(projectsResponse.headers.get("content-type") || "", /application\\/json/);
+  assert.match(projectsResponse.headers.get("content-type") || "", /application\/json/);
   assert.equal(projectsResponse.headers.get("cache-control"), "no-store");
   const projectsPayload = await projectsResponse.json();
   assert.ok(Array.isArray(projectsPayload.projects));
