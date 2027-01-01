@@ -124,8 +124,24 @@ try {
   const unknownApiResponse = await fetch(`${baseUrl}/api/not-found`);
   assert.equal(unknownApiResponse.status, 404);
 
+  // Contrat HTTP de /api/projects : lecture publique, méthodes limitées et réponse JSON non mise en cache.
+  const projectsResponse = await fetch(`${baseUrl}/api/projects`);
+  assert.equal(projectsResponse.status, 200);
+  assert.match(projectsResponse.headers.get("content-type") || "", /application\/json/);
+  assert.equal(projectsResponse.headers.get("cache-control"), "no-store");
+  const projectsPayload = await projectsResponse.json();
+  assert.ok(Array.isArray(projectsPayload.projects));
+
+  const projectsHeadResponse = await fetch(`${baseUrl}/api/projects`, { method: "HEAD" });
+  assert.equal(projectsHeadResponse.status, 200);
+  assert.equal(await projectsHeadResponse.text(), "");
+
+  const projectsPostResponse = await fetch(`${baseUrl}/api/projects`, { method: "POST" });
+  assert.equal(projectsPostResponse.status, 405);
+  assert.equal((await projectsPostResponse.json()).error, "METHOD_NOT_ALLOWED");
+
   // En-têtes de sécurité : aucune route ne doit sortir sans CSP ni HSTS (contrôle SENTRA P0).
-  for (const route of ["/", "/explorer", "/admin", "/profile", "/sign-in", "/compte.html", "/portal.css", "/api/health", "/api/not-found"]) {
+  for (const route of ["/", "/explorer", "/admin", "/profile", "/sign-in", "/compte.html", "/portal.css", "/api/health", "/api/projects", "/api/not-found"]) {
     const res = await fetch(`${baseUrl}${route}`);
     for (const header of ["content-security-policy", "strict-transport-security", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"]) {
       assert.ok(res.headers.get(header), `${route} : en-tête ${header} manquant`);
